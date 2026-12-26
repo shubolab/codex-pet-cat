@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>一一和小米 · Codex 桌宠预览</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    --paper: #fbf9f5; --ink: #332e29; --sub: #70665b; --line: #ded8ce; --hover: #eee9e1;
+    --wall: #e5cbb0; --floor: #eedac5; --light: #fff4da80; --accent: #af4b20;
+    background: var(--paper); color: var(--ink); font: 14px/1.5 system-ui, sans-serif;
+    margin: 0; min-height: 100vh; min-height: 100svh; display: grid;
+    grid-template-columns: minmax(0, 1fr); place-items: center;
+  }
+  body.night {
+    color-scheme: dark;
+    --paper: #141a23; --ink: #f7f4ee; --sub: #b7c3cf; --line: #354250; --hover: #2b3646;
+    --wall: #293952; --floor: #364761; --light: #8eaedf30; --accent: #ffb589;
+  }
+  main { width: min(860px, 100% - 36px); padding-block: 28px }
+  header, footer, button, figcaption { display: flex; align-items: center }
+  header { justify-content: space-between; margin-bottom: 22px }
+  h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.25; letter-spacing: .04em; margin: 0 }
+  small { display: block; margin-bottom: 5px; font: 700 11px/1.3 system-ui; color: var(--accent); letter-spacing: .18em }
+  button {
+    color: inherit; font: inherit; cursor: pointer; background: transparent; justify-content: center;
+    padding: 0; border: 0; border-radius: 10px; min-height: 42px; min-width: 42px; gap: 5px;
+  }
+  button:hover { background: var(--hover) }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  #theme { color: var(--sub); padding-inline: 12px; border: 1px solid var(--line); border-radius: 24px }
+  .night #moon, body:not(.night) #sun, #play[data-playing="true"] #start, #play[data-playing="false"] #pause { display: none }
+  section {
+    position: relative; display: flex; justify-content: center; overflow: hidden;
+    border-radius: 24px; padding: 56px 0 30px; gap: min(7vw, 80px);
+    background: linear-gradient(180deg, var(--wall) 65%, var(--floor) 70%);
+    user-select: none; -webkit-user-select: none;
+  }
+  section::before {
+    content: ""; position: absolute; inset: -25px; filter: blur(10px); pointer-events: none;
+    background: linear-gradient(120deg, transparent 7%, var(--light) 8% 26%, transparent 27% 30%,
+                               var(--light) 31% 49%, transparent 50%);
+  }
+  section.tracking { cursor: crosshair; touch-action: none }
+  #hint {
+    position: absolute; top: 20px; margin: 0; font-size: 13px;
+    visibility: hidden; text-align: center;
+  }
+  .tracking #hint { visibility: visible }
+  figure { position: relative; margin: 0; width: min(192px, 47%) }
+  .pet { width: 100%; aspect-ratio: 192 / 208; background-repeat: no-repeat; background-size: 800% 1100% }
+  figcaption { justify-content: center; font-size: 16px; font-weight: 600; gap: 8px; margin-top: 10px }
+  figcaption::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #cb6c2c }
+  figure:last-child figcaption::before { background: #626f81 }
+  .night figcaption::before { background: #ffa965 }
+  .night figure:last-child figcaption::before { background: #b3c3da }
+  #error { color: var(--accent); text-align: center }
+  nav {
+    display: grid; grid-template-columns: repeat(9, 1fr) 1.3fr;
+    gap: 3px; padding-block: 18px; border-bottom: 1px solid var(--line);
+  }
+  nav button[aria-pressed=true], #play { background: var(--ink); color: var(--paper) }
+  nav svg { width: 15px; height: 15px }
+  footer { gap: 8px; margin-top: 18px }
+  footer button { border-radius: 50% }
+  #play:hover { opacity: .85 }
+  #play svg { fill: currentColor }
+  input { flex: 1; min-width: 0; margin: 0 12px; height: 40px; accent-color: var(--ink); cursor: pointer }
+  output { font: 14px ui-monospace, monospace; color: var(--sub); text-align: right; min-width: 7ch }
+  output.pair { min-width: 15ch }
+  @media (max-width: 740px) {
+    main { width: min(580px, 100% - 24px); padding-block: 20px }
+    header { margin-bottom: 16px }
+    section { gap: 1%; border-radius: 18px; padding: 45px 0 20px }
+    #hint { top: 14px }
+    nav { grid-template-columns: repeat(5, 1fr); padding-block: 12px }
+    nav svg { display: none }
+    footer { gap: 2px; margin-top: 12px }
+    input { margin-inline: 6px }
+    output.pair { font-size: 12px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><small>CODEX PETS</small><h1>一一和小米</h1></div>
+    <button id="theme" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path id="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+        <g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+      </svg>夜间模式
+    </button>
+  </header>
+  <section aria-label="双猫动画">
+    <p id="hint">在画面里移动鼠标或手指，试试 16 个方向</p>
+    <figure><div class="pet" data-id="yiyi"></div><figcaption>一一</figcaption></figure>
+    <figure><div class="pet" data-id="xiaomi"></div><figcaption>小米</figcaption></figure>
+  </section>
+  <p id="error" role="alert" hidden>未能读取完整图集，请下载整个仓库并在原目录打开此页。</p>
+  <nav aria-label="选择动作"></nav>
+  <footer>
+    <button id="prev" aria-label="上一帧" title="上一帧 (←)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14-14L9 12l10 7Z"/></svg>
+    </button>
+    <button id="play">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path id="pause" d="M6.5 5h3v14h-3zM14.5 5h3v14h-3z"/><path id="start" d="M7 4l12 8-12 8Z"/>
+      </svg>
+    </button>
+    <button id="next" aria-label="下一帧" title="下一帧 (→)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg>
+    </button>
+    <input type="range" min="1" value="1" aria-label="逐帧查看">
+    <output aria-live="off"></output>
+  </footer>
+</main>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const scene = $('section'), nav = $('nav'), slider = $('input'), play = $('#play');
+  const pets = [...document.querySelectorAll('.pet')];
+  for (const pet of pets) {
+    const img = new Image();
+    img.onerror = () => { $('#error').hidden = false };
+    img.onload = () => {
+      if (img.naturalWidth !== 1536 || img.naturalHeight !== 2288) return img.onerror();
+      pet.style.backgroundImage = 'url("' + img.src + '")';
+    };
+    img.src = './.agents/skills/codex-pet-cat/assets/codex-cat-' + pet.dataset.id + '/spritesheet.webp';
+  }
+
+  // Preview durations in ms. The desktop app controls actual playback.
+  const actions = [
+    ['待机', [660,200,80,100,90,330]], ['向右跑', Array(8).fill(90)], ['向左跑', Array(8).fill(90)],
+    ['招手', [150,100,170,110]], ['跳跃', [150,90,170,90,120]], ['沮丧', [200,110,90,110,240,120,110,190]],
+    ['等待', [150,150,150,150,150,260]], ['工作', Array(6).fill(120)], ['审阅', [150,150,150,150,150,280]],
+    ['看指针', null]
+  ];
+  let row = 0, frame = 0, timer, gaze;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(pet, index) {
+    // CSS percentages refer to the difference in size between the cell and the sheet.
+    const col = index % 8, y = row + Math.floor(index / 8);
+    pet.style.backgroundPosition = (100 * col / 7) + '% ' + (100 * y / 10) + '%';
+  }
+  function render(index) {
+    clearTimeout(timer);
+    const durations = actions[row][1], count = durations?.length ?? 16;
+    frame = (index + count) % count;
+    scene.classList.toggle('tracking', !durations && playing);
+    play.dataset.playing = playing;
+    const label = playing ? '暂停' : '播放';
+    play.setAttribute('aria-label', label);
+    play.title = label;
+    slider.max = count;
+    slider.value = frame + 1;
+    const progress = durations ? (frame + 1) + ' / ' + count : frame * 22.5 + '°';
+    $('output').classList.toggle('pair', !!gaze);
+    $('output').textContent = gaze ? gaze.map(n => n * 22.5 + '°').join(' · ') : progress;
+    slider.setAttribute('aria-valuetext', progress);
+    pets.forEach((pet, i) => show(pet, gaze ? gaze[i] : frame));
+    if (playing && durations) timer = setTimeout(() => render(frame + 1), durations[frame]);
+  }
+  actions.forEach(([name, durations], i) => {
+    const button = document.createElement('button');
+    if (!durations) button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l6 18 2.8-7.5L21 10Z"/></svg>';
+    button.append(name);
+    button.onclick = () => {
+      row = i;
+      gaze = null;
+      if (!durations) playing = true;
+      for (const b of nav.children) b.setAttribute('aria-pressed', b === button);
+      render(0);
+    };
+    nav.append(button);
+  });
+  // v2 look rows start at twelve o'clock and advance clockwise in 22.5° steps.
+  scene.onpointerdown = scene.onpointermove = event => {
+    if (actions[row][1] || !playing) return;
+    gaze = pets.map(pet => {
+      const rect = pet.getBoundingClientRect();
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      return (Math.round(Math.atan2(x, -y) * 8 / Math.PI) + 16) % 16;
+    });
+    render(gaze[0]);
+  };
+  function seek(index) { playing = false; gaze = null; render(index) }
+  $('#prev').onclick = () => seek(frame - 1);
+  $('#next').onclick = () => seek(frame + 1);
+  slider.oninput = () => seek(slider.value - 1);
+  play.onclick = () => { playing = !playing; render(frame) };
+  $('#theme').onclick = event => event.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('night'));
+  document.onkeydown = event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target === slider) return;
+    if (event.key === 'ArrowLeft') seek(frame - 1);
+    else if (event.key === 'ArrowRight') seek(frame + 1);
+    else if (event.code === 'Space' && event.target === document.body) play.click();
+    else return;
+    event.preventDefault();
+  };
+  nav.firstElementChild.click();
+</script>
+</body>
+</html>

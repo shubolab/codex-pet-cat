@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex 桌宠 · 一一和小米"
+  short_description: "在本机 Codex 安装或验证一一、小米，支持单独安装。"
+  default_prompt: "请用 $codex-pet-cat 在这台电脑的 Codex 桌面端安装一一和小米，校验后打开设置。"
