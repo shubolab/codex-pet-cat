@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>一一和小米 · Codex 桌宠预览</title>
+<title>一一、小米和幺零 · Codex 桌宠预览</title>
 <style>
   * { box-sizing: border-box }
   body {
@@ -22,7 +22,7 @@
   main { width: min(860px, 100% - 36px); padding-block: 28px }
   header, footer, button, figcaption { display: flex; align-items: center }
   header { justify-content: space-between; margin-bottom: 22px }
-  h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.25; letter-spacing: .04em; margin: 0 }
+  h1 { font-size: clamp(21px, 6.2vw, 34px); line-height: 1.25; letter-spacing: .04em; margin: 0 }
   small { display: block; margin-bottom: 5px; font: 700 11px/1.3 system-ui; color: var(--accent); letter-spacing: .18em }
   button {
     color: inherit; font: inherit; cursor: pointer; background: transparent; justify-content: center;
@@ -50,13 +50,15 @@
     visibility: hidden; text-align: center;
   }
   .tracking #hint { visibility: visible }
-  figure { position: relative; margin: 0; width: min(192px, 47%) }
+  figure { position: relative; margin: 0; width: min(192px, 32%) }
   .pet { width: 100%; aspect-ratio: 192 / 208; background-repeat: no-repeat; background-size: 800% 1100% }
   figcaption { justify-content: center; font-size: 16px; font-weight: 600; gap: 8px; margin-top: 10px }
   figcaption::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #cb6c2c }
-  figure:last-child figcaption::before { background: #626f81 }
+  figure:nth-of-type(2) figcaption::before { background: #626f81 }
+  figure:nth-of-type(3) figcaption::before { background: #33786e }
   .night figcaption::before { background: #ffa965 }
-  .night figure:last-child figcaption::before { background: #b3c3da }
+  .night figure:nth-of-type(2) figcaption::before { background: #b3c3da }
+  .night figure:nth-of-type(3) figcaption::before { background: #78d3ba }
   #error { color: var(--accent); text-align: center }
   nav {
     display: grid; grid-template-columns: repeat(9, 1fr) 1.3fr;
@@ -70,7 +72,7 @@
   #play svg { fill: currentColor }
   input { flex: 1; min-width: 0; margin: 0 12px; height: 40px; accent-color: var(--ink); cursor: pointer }
   output { font: 14px ui-monospace, monospace; color: var(--sub); text-align: right; min-width: 7ch }
-  output.pair { min-width: 15ch }
+  output.angles { min-width: 24ch }
   @media (max-width: 740px) {
     main { width: min(580px, 100% - 24px); padding-block: 20px }
     header { margin-bottom: 16px }
@@ -80,14 +82,20 @@
     nav svg { display: none }
     footer { gap: 2px; margin-top: 12px }
     input { margin-inline: 6px }
-    output.pair { font-size: 12px }
+    output.angles { font-size: 12px }
+  }
+  @media (max-width: 480px) {
+    #theme { padding-inline: 8px; font-size: 13px }
+    footer { display: grid; grid-template-columns: repeat(3, 42px) 1fr }
+    input { grid-column: 1 / -1; grid-row: 1; width: 100%; margin: 0 }
+    output.angles { min-width: 0; font-size: clamp(11px, 3.4vw, 13px) }
   }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><small>CODEX PETS</small><h1>一一和小米</h1></div>
+    <div><small>CODEX PETS</small><h1>一一、小米和幺零</h1></div>
     <button id="theme" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path id="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
@@ -95,10 +103,11 @@
       </svg>夜间模式
     </button>
   </header>
-  <section aria-label="双猫动画">
+  <section aria-label="三猫动画">
     <p id="hint">在画面里移动鼠标或手指，试试 16 个方向</p>
     <figure><div class="pet" data-id="yiyi"></div><figcaption>一一</figcaption></figure>
     <figure><div class="pet" data-id="xiaomi"></div><figcaption>小米</figcaption></figure>
+    <figure><div class="pet" data-id="yaoling"></div><figcaption>幺零</figcaption></figure>
   </section>
   <p id="error" role="alert" hidden>未能读取完整图集，请下载整个仓库并在原目录打开此页。</p>
   <nav aria-label="选择动作"></nav>
@@ -158,7 +167,7 @@
     slider.max = count;
     slider.value = frame + 1;
     const progress = durations ? (frame + 1) + ' / ' + count : frame * 22.5 + '°';
-    $('output').classList.toggle('pair', !!gaze);
+    $('output').classList.toggle('angles', !!gaze);
     $('output').textContent = gaze ? gaze.map(n => n * 22.5 + '°').join(' · ') : progress;
     slider.setAttribute('aria-valuetext', progress);
     pets.forEach((pet, i) => show(pet, gaze ? gaze[i] : frame));

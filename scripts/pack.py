@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / ".agents/skills/codex-pet-cat/assets"
-CATS = ("yiyi", "xiaomi")
+CATS = ("yiyi", "xiaomi", "yaoling")
 W, H = 192, 208
 STATES = (
     "idle",
@@ -136,7 +136,7 @@ def pack(frames, package):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("renders", type=Path, help="parent directory containing yiyi/ and xiaomi/")
+    parser.add_argument("renders", type=Path, help="parent directory of the per-cat render folders")
     parser.add_argument("--work", type=Path, default=ROOT / "build")
     parser.add_argument("--cat", choices=CATS)
     args = parser.parse_args()

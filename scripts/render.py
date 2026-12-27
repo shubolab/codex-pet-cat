@@ -11,19 +11,31 @@ from mathutils import Quaternion, Vector
 parser = argparse.ArgumentParser()
 parser.add_argument("destination", type=Path)
 parser.add_argument("--only", nargs="+", help="row numbers, or row:column")
-parser.add_argument("--samples", type=int, default=8)
-parser.add_argument("--size", type=int, default=640)
+parser.add_argument("--samples", type=int, help="samples per pixel (8, or 5 for Yaoling)")
+parser.add_argument("--size", type=int, help="square render size (640, or 480 for Yaoling)")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 scene = bpy.context.scene
 (rig,) = [o for o in scene.objects if o.type == "ARMATURE"]
-white = "YIYI" in rig.name
-if not white and rig.name != "Xiaomi_Rig":
+if "YIYI" in rig.name:
+    cat = "yiyi"
+elif rig.name == "YAOLING • Rig":
+    cat = "yaoling"
+elif rig.name == "Xiaomi_Rig":
+    cat = "xiaomi"
+else:
     raise ValueError(f"Unknown armature {rig.name}")
-out = args.destination.resolve() / ("yiyi" if white else "xiaomi")
+
+# Yiyi and Yaoling share the same portrait skeleton, but differ in pose and framing.
+portrait = cat in ("yiyi", "yaoling")
+if args.samples is None:
+    args.samples = 5 if cat == "yaoling" else 8
+if args.size is None:
+    args.size = 480 if cat == "yaoling" else 640
+out = args.destination.resolve() / cat
 out.mkdir(exist_ok=True, parents=True)
 scene.frame_set(1)
 rig.animation_data_clear()
-scene.objects["Paper" if white else "Shadow floor"].hide_render = True
+scene.objects["Paper" if portrait else "Shadow floor"].hide_render = True
 scene.render.engine = "CYCLES"
 scene.render.film_transparent = True
 scene.render.use_persistent_data = True
@@ -39,17 +51,18 @@ scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 3
 scene.cycles.use_adaptive_sampling = False
 scene.cycles.seed = 127
-scene.view_settings.exposure += 0.24 if white else 0.36
+scene.view_settings.exposure += {"yiyi": 0.24, "xiaomi": 0.36, "yaoling": 0.19}[cat]
 cam = scene.camera
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = 0.64
+if cat == "yaoling":
+    cam.data.dof.use_dof = False
 cam.data.shift_x = cam.data.shift_y = 0
 bones = rig.pose.bones
 rest = {p.name: p.bone.matrix_local.to_quaternion() for p in bones}
 
 
 def free_paws(obj, stride):
-    """Remove torso influence on the lower legs of Yiyi's portrait rig.
+    """Remove torso influence on the lower legs of the portrait rigs.
 
     A paw has to travel with its own limb even on the inside of the toes.
     Assign the whole guard hair the same weights as its root. The existing
@@ -89,8 +102,8 @@ def free_paws(obj, stride):
                 wrist.add(vertices, frac, "REPLACE")
 
 
-if white:
-    free_paws(scene.objects["YIYI • Body"], 1)
+if portrait:
+    free_paws(scene.objects[f"{cat.upper()} • Body"], 1)
     free_paws(scene.objects["Fur • Coat"], 3)
 
 
@@ -127,12 +140,12 @@ def apply(angles, height):
 # The two rigs use distinct bone names and rest positions, in metres.
 front = (
     ("ForeUpper", "ForeLower", "ForeWrist", "ForePaw")
-    if white
+    if portrait
     else ("UpperArm", "Forearm", "Wrist", "FrontPaw")
 )
 rear = (
     ("HindThigh", "HindShin", "HindHock", "HindPaw")
-    if white
+    if portrait
     else ("Thigh", "Shin", "Hock", "HindPaw")
 )
 
@@ -162,7 +175,7 @@ def leg(q, parts, side, reach, lift, drop, flex=0.0):
 
 
 def pose(row, i):
-    angle = 13 if white else 7
+    angle = {"yiyi": 13, "xiaomi": 7, "yaoling": 14}[cat]
     yaw, pitch, tilt = angle, -7, 0
     ears = flick = sweep = swish = 0.0
     drop = rise = 0.0
@@ -170,11 +183,18 @@ def pose(row, i):
     paws = {}
     if row == 0:
         # Paired ear twitch, a small head dip, tail following with a delay.
-        pitch += (0, -2, 0, 4, 2, 0)[i]
-        yaw += (0, 3, 4, 1, -2, -1)[i] * (1 if white else -1)
-        sweep = (0, 7, 12, 9, 5, 2)[i]
+        if cat == "yaoling":
+            pitch += (0, -4, -5, -1, 3, 1)[i]
+            tilt = (0, 4, 7, 5, 0, -1)[i]
+            yaw += (0, -3, -6, -4, 2, 1)[i]
+            sweep = (0, 4, 11, 15, 9, 3)[i]
+            flick = (0, 1, 11, 4, 1, 0)[i]
+        else:
+            pitch += (0, -2, 0, 4, 2, 0)[i]
+            yaw += (0, 3, 4, 1, -2, -1)[i] * (1 if portrait else -1)
+            sweep = (0, 7, 12, 9, 5, 2)[i]
+            flick = (0, 2, 14, 6, 0, 0)[i]
         swish = (0, 3, 8, 5, -3, -2)[i]
-        flick = (0, 2, 14, 6, 0, 0)[i]
     elif row in (1, 2):
         # Diagonal trot. Change camera for the other side, never flip markings.
         angle = -46 if row == 1 else 39
@@ -193,8 +213,12 @@ def pose(row, i):
                 paws[parts, side] = (reach, lift, flex)
     elif row == 3:
         # Reach up, then alternately open and curl the paw.
-        side = "L" if white else "R"
-        tilt = (0, -9, -4, -8)[i] * (1 if white else -1)
+        side = "L" if portrait else "R"
+        if cat == "yaoling":
+            tilt = (2, -10, -6, -11)[i]
+            flick = (0, 4, 10, 3)[i]
+        else:
+            tilt = (0, -9, -4, -8)[i] * (1 if portrait else -1)
         pitch -= (0, 6, 3, 5)[i]
         sweep = (0, -5, 4, 2)[i]
         paws[front, side] = (
@@ -234,9 +258,9 @@ def pose(row, i):
     elif row == 6:
         h = (0, 0.52, 1, 1.16, 0.85, 0.28)[i]
         pitch -= h * 15
-        tilt = h * (19 if white else -19)
-        yaw -= h * (10 if white else -10)
-        paws[front, "R" if white else "L"] = (0.032 * h, 0.044 * h, 23 * h)
+        tilt = h * {"yiyi": 19, "xiaomi": -19, "yaoling": 17}[cat]
+        yaw -= h * {"yiyi": 10, "xiaomi": -10, "yaoling": 11}[cat]
+        paws[front, "R" if portrait else "L"] = (0.032 * h, 0.044 * h, 23 * h)
         flick, sweep = 8 * h, -6 * h
     elif row == 7:
         # Knead in place while concentrating on the area below the nose.
@@ -261,10 +285,11 @@ def pose(row, i):
 
     # Xiaomi's horizontal tail curl appears on the near side of this camera.
     # Aim a little farther back and leave overscan *before* fitting the strip.
-    wide = not white and row == 2
-    cam.data.ortho_scale = 0.78 if wide else 0.64
+    wide = cat == "xiaomi" and row == 2
+    cam.data.ortho_scale = 0.655 if cat == "yaoling" else 0.64
     cam.data.shift_x = 0.055 if wide else 0
     if wide:
+        cam.data.ortho_scale = 0.78
         angle, yaw = 27, -8
     camera(angle)
     q["Neck"] = rotation(pitch * 0.32, 0, yaw * 0.32)
@@ -279,10 +304,10 @@ def pose(row, i):
                 leg(q, parts, side, reach, lift, drop, flex)
     for k in range(8):
         f = (k + 1) / 8
-        base = -14 if white else 0
+        base = -14 if portrait else 0
         if row == 2:
             # Keep the near-side tail in the clear on the leftward pass.
-            base = 0 if white else -29
+            base = 0 if portrait else -29
         q[f"Tail.{k + 1:02}"] = rotation(0, base + sweep * f, swish * f)
     apply(q, rise - drop)
 

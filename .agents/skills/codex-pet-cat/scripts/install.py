@@ -1,4 +1,4 @@
-"""Install one or both cats into the local Codex desktop profile."""
+"""Install one or all cats into the local Codex desktop profile."""
 
 from __future__ import annotations
 

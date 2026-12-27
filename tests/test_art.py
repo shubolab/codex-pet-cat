@@ -13,6 +13,22 @@ if importlib.util.find_spec("PIL"):
 
 @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
 class ArtTests(unittest.TestCase):
+    def test_lineup_matches_packages(self):
+        self.assertEqual(CATS, ("yiyi", "xiaomi", "yaoling"))
+        with Image.open(OUT / "cats.gif") as animation:
+            self.assertEqual(animation.size, (240 * len(CATS), 260))
+            # Compare the opaque fur in the first pose, ignoring the backdrop and captions.
+            first = animation.convert("RGB")
+            for i, cat in enumerate(CATS):
+                with self.subTest(cat=cat):
+                    cell = sequence(cat)[0][0]
+                    x = 24 + 240 * i
+                    panel = first.crop((x, 10, x + cell.width, 10 + cell.height))
+                    mask = cell.getchannel("A").point(lambda a: 255 if a == 255 else 0)
+                    self.assertIsNotNone(mask.getbbox())
+                    diff = ImageChops.difference(cell.convert("RGB"), panel)
+                    self.assertLess(max(ImageStat.Stat(diff, mask).mean), 5.0)
+
     def test_decoded_files_and_individual_previews(self):
         for cat in CATS:
             rows = sequence(cat)

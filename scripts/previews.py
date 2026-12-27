@@ -1,4 +1,4 @@
-"""Export loops directly from the two packaged WebP files. No source models needed."""
+"""Export loops directly from the packaged WebP files. No source models needed."""
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -92,19 +92,22 @@ def individual(cat, rows):
         )
 
 
-def pair(first, second):
-    # The backdrop and caption belong only to the preview, never to the sprites.
-    base = Image.new("RGB", (480, 260), "#dfc6ac")
+def group(cats):
+    # The backdrop and captions belong only to the preview, never to the sprites.
+    width = 240 * len(cats)
+    base = Image.new("RGB", (width, 260), "#dfc6ac")
     draw = ImageDraw.Draw(base)
-    draw.rectangle((0, 171, 480, 260), fill="#f1dfcb")
+    draw.rectangle((0, 171, width, 260), fill="#f1dfcb")
     font = ImageFont.load_default(size=16)
-    for x, label, color in [(120, "YIYI", "#ac531e"), (360, "XIAOMI", "#475c73")]:
-        draw.text((x, 232), label, font=font, anchor="mm", fill=color)
+    colors = {"yiyi": "#ac531e", "xiaomi": "#475c73", "yaoling": "#31685d"}
+    for i, name in enumerate(cats):
+        draw.text((120 + 240 * i, 232), name.upper(), font=font, anchor="mm", fill=colors[name])
     frames, times = [], []
     for row in (0, 3, 4, 9, 1, 2, 5, 6, 7, 8):
-        for a, b, delay in zip(first[row], second[row], DELAYS[row], strict=True):
+        for index, delay in enumerate(DELAYS[row]):
             shot = base.copy()
-            for i, cell in enumerate([a, b]):
+            for i, rows in enumerate(cats.values()):
+                cell = rows[row][index]
                 shot.paste(cell, (24 + 240 * i, 10), mask=cell.getchannel("A"))
             frames.append(shot)
             times.append(delay)
@@ -112,7 +115,7 @@ def pair(first, second):
 
 
 if __name__ == "__main__":
-    cats = [sequence(cat) for cat in CATS]
-    for name, rows in zip(CATS, cats):
+    cats = {cat: sequence(cat) for cat in CATS}
+    for name, rows in cats.items():
         individual(name, rows)
-    pair(*cats)
+    group(cats)

@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
-CATS = {"yiyi": "codex-cat-yiyi", "xiaomi": "codex-cat-xiaomi"}
-NAMES = {"codex-cat-yiyi": "一一", "codex-cat-xiaomi": "小米"}
+NAMES = {"codex-cat-yiyi": "一一", "codex-cat-xiaomi": "小米", "codex-cat-yaoling": "幺零"}
+CATS = {pet_id.removeprefix("codex-cat-"): pet_id for pet_id in NAMES}
 FILES = ("pet.json", "spritesheet.webp")
 SIZE = (1536, 2288)
 
@@ -66,7 +66,7 @@ def verify(directory: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     choice = parser.add_mutually_exclusive_group(required=True)
-    choice.add_argument("--all", action="store_true", help="Check both bundled cats")
+    choice.add_argument("--all", action="store_true", help="Check all bundled cats")
     choice.add_argument("directory", nargs="?", type=Path)
     args = parser.parse_args()
     paths = [ASSETS / cat for cat in CATS.values()] if args.all else [args.directory.expanduser()]
