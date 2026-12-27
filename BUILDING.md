@@ -71,7 +71,14 @@ python3 -m venv .venv
 
 ## 从原模型重渲染
 
-本仓库发布可安装图集与动作脚本，个人照片及 Blender 母版单独保管。下列步骤供持有对应骨架的模型作者使用。一一使用 01A v02d，小米使用 [02 v09](https://github.com/shubolab/blender_cat_XIAOMI)。渲染环境为 Blender 5.3.1 和 Cycles。将两个环境变量设为相应母版的完整路径后运行。
+两只桌宠使用 Blender 5.3.1 和 Cycles 渲染。要复现当前图集，请下载下表中的 `.blend` 文件。一一的建模仓库已更新到 v02e，桌宠仍使用 v02d。
+
+| 猫 | Blender 建模仓库 | 桌宠使用的源文件 | 环境变量 |
+| --- | --- | --- | --- |
+| 一一 | [blender_cat_YIYI](https://github.com/shubolab/blender_cat_YIYI) | [Yiyi_01A_v02d.blend](https://github.com/shubolab/blender_cat_YIYI/blob/8265dfe726fedc1360fe4c8e7c3e8da2eaa06979/Yiyi_01A_v02d.blend) | `YIYI_BLEND` |
+| 小米 | [blender_cat_XIAOMI](https://github.com/shubolab/blender_cat_XIAOMI) | [Xiaomi_02_v09.blend](https://github.com/shubolab/blender_cat_XIAOMI/blob/b5814d54a4da58369091f91c785d9bb0d3f38b45/Xiaomi_02_v09.blend) | `XIAOMI_BLEND` |
+
+将两个环境变量分别设为对应文件的完整路径，然后在本仓库根目录运行以下命令。
 
 ```sh
 blender -b --disable-autoexec "$YIYI_BLEND" --python-exit-code 1 -P scripts/render.py -- build/renders

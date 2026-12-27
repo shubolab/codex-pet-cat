@@ -4,6 +4,8 @@
 
 ![一一和小米抬爪、跳跃、追着指针转头和小跑的动画合辑](qa/cats.gif)
 
+**Blender 建模仓库**　[一一 · blender_cat_YIYI](https://github.com/shubolab/blender_cat_YIYI) · [小米 · blender_cat_XIAOMI](https://github.com/shubolab/blender_cat_XIAOMI) · [桌宠使用的模型版本](BUILDING.md#从原模型重渲染)
+
 ## 一句话安装
 
 在安装了 Codex 桌面端的电脑上打开**本地聊天**，复制发送下面这句话。
