@@ -72,15 +72,25 @@ python3 -m venv .venv
 
 ## 从原模型重渲染
 
-三只桌宠使用 Blender 5.3.1 和 Cycles 渲染。要复现当前图集，请下载下表中的 `.blend` 文件。一一的建模仓库已更新到 v02e，桌宠仍使用 v02d。
+三只桌宠使用 Blender 5.3.1 和 Cycles 渲染。一一使用本地精修的 v02i 母版。公开建模仓库的 [v02e](https://github.com/shubolab/blender_cat_YIYI/tree/75062618af9994bda4df85561d6318016613f5c2) 与本次渲染的脸部造型不同。只需安装或生成预览时，直接使用本仓库的 WebP 图集即可。
 
 | 猫 | Blender 建模仓库 | 桌宠使用的源文件 | 环境变量 |
 | --- | --- | --- | --- |
-| 一一 | [blender_cat_YIYI](https://github.com/shubolab/blender_cat_YIYI) | [Yiyi_01A_v02d.blend](https://github.com/shubolab/blender_cat_YIYI/blob/8265dfe726fedc1360fe4c8e7c3e8da2eaa06979/Yiyi_01A_v02d.blend) | `YIYI_BLEND` |
+| 一一 | [blender_cat_YIYI](https://github.com/shubolab/blender_cat_YIYI) | `Yiyi_01A_v02i.blend`（本地母版，未发布） | `YIYI_BLEND` |
 | 小米 | [blender_cat_XIAOMI](https://github.com/shubolab/blender_cat_XIAOMI) | [Xiaomi_02_v09.blend](https://github.com/shubolab/blender_cat_XIAOMI/blob/b5814d54a4da58369091f91c785d9bb0d3f38b45/Xiaomi_02_v09.blend) | `XIAOMI_BLEND` |
 | 幺零 | [blender_cat_YAOLING](https://github.com/shubolab/blender_cat_YAOLING) | [Yaoling_03_v01.blend](https://github.com/shubolab/blender_cat_YAOLING/blob/5f8abeb4e6bcf66243ae00d151ee856dd88cadea/Yaoling_03_v01.blend) | `YAOLING_BLEND` |
 
-将三个环境变量分别设为对应文件的完整路径，然后在本仓库根目录运行以下命令。
+一一 v02i 母版的 SHA-256 为 `6eb6bf47c08c3bd983b946371f6eb7cb372d86719c38d144d6ea44b922f37723`。持有这份母版时，将 `YIYI_BLEND` 设为文件的完整路径。在仓库根目录运行下列命令即可单独重做一一和包含它的预览，保留另外两只猫的安装包。
+
+```sh
+blender -b --disable-autoexec "$YIYI_BLEND" --python-exit-code 1 -P scripts/render.py -- build/v02i
+.venv/bin/python scripts/pack.py build/v02i --cat yiyi
+.venv/bin/python scripts/previews.py
+.venv/bin/python -B .agents/skills/codex-pet-cat/scripts/verify_package.py --all
+.venv/bin/python -B -m unittest discover -s tests -v
+```
+
+要重做全部三只猫，先备齐上表所列母版，将三个环境变量分别设为对应文件的完整路径，然后在本仓库根目录运行以下命令。
 
 ```sh
 blender -b --disable-autoexec "$YIYI_BLEND" --python-exit-code 1 -P scripts/render.py -- build/renders

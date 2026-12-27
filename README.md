@@ -1,10 +1,12 @@
 # 一一、小米和幺零 · Codex 桌宠
 
-一一额头上有一小道橘斑，转身时能看见橘色环纹尾。小米戴着白围脖，忙起来会伸出两只白爪，轮流踩奶。幺零是只银虎斑，招手用左爪，歪头等你时换右爪。
+一一额头上有一小撮棕橘色的毛，转身时能看见橘色环纹尾。小米戴着白围脖，忙起来会伸出两只白爪，轮流踩奶。幺零是只银虎斑，招手用左爪，歪头等你时换右爪。
 
 ![一一、小米和幺零抬爪、跳跃、追着指针转头和小跑的动画合辑](qa/cats.gif)
 
 **Blender 建模仓库**　[一一 · blender_cat_YIYI](https://github.com/shubolab/blender_cat_YIYI) · [小米 · blender_cat_XIAOMI](https://github.com/shubolab/blender_cat_XIAOMI) · [幺零 · blender_cat_YAOLING](https://github.com/shubolab/blender_cat_YAOLING) · [桌宠使用的模型版本](BUILDING.md#从原模型重渲染)
+
+一一的桌宠用本地 **v02i** 模型重新渲染了全部动作。看[招手](qa/yiyi/waving.gif)时的眼角和额斑，或看[环视](qa/yiyi/look.gif)时眉弓到鼻尖的侧面轮廓。这个版本的 Blender 母版尚未公开，安装和预览都可以直接使用仓库里的图集。
 
 ## 一句话安装
 
